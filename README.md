@@ -66,9 +66,16 @@ Code **dentro da pasta clonada** para ele carregar automaticamente:
   Sem ela, qualquer tool de escrita é bloqueada com aviso.
 - Tudo é **loopback** (`127.0.0.1`): nada sai da sua máquina, não há API key, não há upload da KB.
 
-## Novidades desta versão (1.12.1)
+## Novidades desta versão (1.13.0)
 > Histórico completo de todas as versões em [`CHANGELOG.md`](CHANGELOG.md).
 
+- **(1.13.0) Lote de correções da comunidade** (21 issues, validado no GX15 U8): as tools só dizem
+  "ok" depois de **reler o objeto** (fim dos sucessos falsos em `gx_set_property`, theme, layout);
+  **Transaction multi-nível** e **SDT com coleção/item tipado** (criar, alterar, remover por caminho);
+  remover atributo/item/variável (`removeItems`, nova `gx_delete_variable`); **`gx_build
+  action=developerMenu`** (F8) com impacto do reorg por tabela; specify/lint com severidade real;
+  busca parcial anunciada; MSBuild headless sem MSB1006/MSB4186; versão real do GeneXus no
+  `gx_whoami`. Detalhes no [`CHANGELOG.md`](CHANGELOG.md).
 - **(1.12.1) GX15 carrega em qualquer upgrade** (issue #21): o `PackageCompatibility` é por build
   (ex.: GX15 **U8 = 96640** vs **U12 = 123130**); quando não bate, o IDE lista a extensão mas a
   **desabilita em silêncio**. O `install.ps1` agora **auto-ajusta o compat ao build exato do host** —

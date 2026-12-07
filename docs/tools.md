@@ -35,7 +35,7 @@ de chamar. Com várias KBs abertas, passe `kb=<slug>` (veja `gx_targets`).
 ## Validar / reorganizar / compilar / rodar
 - `gx_specify` — valida/gera specs de um objeto; devolve erros/avisos do engine. **Use sempre após criar/editar.**
 - `gx_reorganize` — `execute=false` analisa (in-process, rápido); `execute=true` cria/altera tabelas (MSBuild, lento). Datastore obrigatório.
-- `gx_build` — compila a app (MSBuild `all`, lento; por objeto = in-process rápido). PRÉ-CHECK: reorg pendente → status distinto sem iniciar; `autoReorg=true` roda o reorganize incremental antes. 1 build por vez (guard). `gx_test` — GXtest (MSBuild, lento).
+- `gx_build` — compila a app (MSBuild `all`, lento; por objeto = in-process rápido). PRÉ-CHECK: reorg pendente → status distinto sem iniciar; `autoReorg=true` roda o reorganize incremental antes. 1 build por vez (guard). `action=developerMenu` = F8 do IDE (reorg pendente: sem `autoReorg` mostra o impacto por tabela; com `autoReorg=true` roda headless e traz o log). `gx_test` — GXtest (MSBuild, lento).
 - `gx_run` — executa objeto (Web Panel→browser; Procedure→`capture=true` p/ stdout; precisa IsMain=True). Lento. Mesmo pré-check de reorg/`autoReorg`/guard do gx_build.
 - `gx_datastore` — status do datastore + web server/porta (lê model.ini). `gx_kb_check` — consistência da KB (lento).
 - `gx_schema` — what=kb|db|compare (XML de schema; compare exige dep que pode faltar). Lento.
@@ -52,9 +52,10 @@ de chamar. Com várias KBs abertas, passe `kb=<slug>` (veja `gx_targets`).
 ## Editar / refatorar
 - `gx_edit` — edição granular de uma parte de texto (full/append/replace/insert_after). Aceita dryRun/idempotencyKey.
 - `gx_refactor` — op=rename (repercute refs) | op=move (muda módulo/pasta).
-- `gx_set_property` — propriedade escalar do objeto. `gx_set_part_property` — propriedade de uma parte.
+- `gx_set_property` — propriedade escalar do objeto. `gx_set_part_property` — propriedade de uma parte. Ambas só reportam sucesso após re-leitura; propriedade inexistente é recusada. `gx_set_part_property` com `item` edita um item já existente da estrutura (ex.: `IsNullable`), em qualquer nível.
 - `gx_add_part_item` — adiciona elemento a uma coleção tipada de uma parte.
-- `gx_delete_object` (irreversível) / `gx_delete_cascade` (remove o objeto + dependentes, topológico).
+- `gx_delete_object` (irreversível) / `gx_delete_cascade` (remove o objeto + dependentes, topológico); recusa raiz Attribute/Domain/Table, teto de 25 objetos sem `acknowledgeCount`).
+- `gx_delete_variable` — remove uma variável de um objeto (aceita `dryRun`; recusa variável padrão).
 
 ## WorkWithPlus
 - `gx_apply_workwithplus` — aplica o pattern WWP a uma Transaction (gera CRUD web). `gx_apply_pattern` — pattern genérico.
@@ -85,5 +86,5 @@ de chamar. Com várias KBs abertas, passe `kb=<slug>` (veja `gx_targets`).
   `gx_var_inspect` — dump de uma propriedade/variável (usado p/ decifrar como tipar/escrever).
 
 ## Status / meta
-- `gx_gxserver` — status Team Dev (KB local não tem). `gx_gam` — status GAM + segurança por objeto.
+- `gx_gxserver` — status Team Dev a partir dos dados locais (ligação, servidor, pendências, locks; locks de outros usuários não aparecem). `gx_gam` — status GAM + segurança por objeto.
 - `gx_telemetry` — uptime + contagem de chamadas por tool.

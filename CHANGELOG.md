@@ -2,7 +2,67 @@
 
 Versionamento SemVer. A versão instalada aparece em `gx_whoami` (`Extensao GxObjGen: vX.Y.Z`).
 
-## 1.12.1 — atual (beta)
+## 1.13.0 — atual (beta)
+**Lote de correções da comunidade (GeneXus 15).** 21 issues tratadas (#22, #24–#28, #30–#44), todas
+validadas ao vivo no **GeneXus 15 U8**. O fio condutor: **a tool só diz "ok" depois de reler o objeto**
+— o que antes podia reportar sucesso sem gravar agora mostra o valor obtido ou `NAO PERSISTIU`/`NAO GRAVOU`.
+
+**Estrutura (Transaction / SDT / variáveis)**
+- **Transaction multi-nível** (#42): `attributes[].level` (`"Itens"` ou `"Itens.Subs"`) cria/usa
+  sub-níveis em qualquer profundidade; alterar atributo (inclusive a chave, sem perder a PK);
+  remover por caminho (`removeItems:["Itens.Subs.X"]`) ou um nível inteiro (avisa o DROP da tabela);
+  `superType` define subtype. O upsert agora **altera** tipo/tamanho/decimais de atributo existente
+  (antes ignorava em silêncio) e é **atômico** (falhou → desfaz os atributos criados na chamada).
+- **Remover atributo de Transaction** (#28): `removeItems=[...]` + `confirmDrop=true` (a reorg faz DROP
+  da coluna; o Attribute continua na KB).
+- **SDT com coleção e item tipado por outro SDT** (#37): substructures em qualquer nível, update de item
+  existente, remoção por caminho.
+- **Remover item de SDT / variável** (#27): `removeItems` no SDT e a nova tool **`gx_delete_variable`**
+  (aceita `dryRun`; recusa variável padrão).
+- **Editar propriedade de item existente** (#26): `gx_set_part_property` com `item` (ex.: `IsNullable`
+  de um atributo já na Transaction), em qualquer nível.
+
+**Propriedades e tema**
+- **`gx_set_property` sem sucesso falso** (#32, #43, #44): conversão pelo conversor da propriedade,
+  detalhe do engine na falha de validação, propriedade inexistente recusada, sucesso só após
+  re-leitura. `Formula` pode ser criada, alterada e removida (`value:""`).
+- **Theme** (#41): retorno com "classes antes/depois" por re-leitura; **cria ThemeClass nova** quando
+  você informa o pai — `classParents: {"MinhaClasse": "TextBlock"}`. Sem pai ou pai inexistente → recusa.
+- **`gx_layout_set`** (#39): tenta os caminhos de escrita disponíveis com re-leitura; se não persistir,
+  diz `NAO PERSISTIU` e o workaround.
+
+**Build, specify e IDE**
+- **Specify/build não "somem" mais com a IDE** (#30, #40): guard `OCUPADO` (segunda tool pesada volta na
+  hora, sem enfileirar) e tempos por fase no retorno.
+- **`gx_build action=developerMenu`** — equivalente ao **F8**. Com reorg pendente, o modal não abre:
+  sem `autoReorg` mostra o **impacto por tabela** (nova/conversão/removida, colunas que saem, SQL,
+  destaque de PERDA DE DADOS); com `autoReorg=true` o reorg roda headless e o log vem no retorno.
+  No GX15, as actions por objeto usam o serviço de build do IDE (o caminho BL não existe nessa versão).
+- **`gx_specify`/`gx_lint`** (#31): cabeçalho OK só sem erros; [ERRO]/[AVISO]/[INFO] pela severidade
+  real, com contagem; avisos suprimidos (`SPC_WARNINGS_DISABLED`) sinalizados.
+- **`gx_search_in_source` parcial** (#33): `timeoutSec` (1–25); resultado parcial começa com
+  `PARCIAL: varridos X de Y objetos`.
+- **MSBuild headless** (#35, #22): valores de `/p:` escapados (fim do MSB1006 com vários objetos), sem
+  `EnsureTrailingSlash` (fim do MSB4186 no MSBuild 4), MSBuild descoberto via vswhere em qualquer edição.
+
+**Criação, descoberta e Team Dev**
+- **`gx_create_textobject`** (#24): tipos sem módulo (Index, Image) não falham mais com "cannot be
+  assigned a parent"; nome qualificado `Mod.Obj` cria no módulo; módulo inexistente → erro claro.
+- **`gx_delete_cascade` proporcional** (#28, #42): recusa raiz Attribute/Domain/Table, marca nós
+  protegidos, teto de 25 objetos (acima exige `acknowledgeCount`).
+- **Versão real do GeneXus** (#34): `gx_whoami` mostra `GeneXus: 15.0.x (pasta)` e o banner do handshake
+  usa a versão real.
+- **`gx_gxserver`** (#38): estado do Team Dev (ligação, servidor, pendências, locks) a partir dos dados
+  locais — locks de outros usuários não aparecem (exigiria credenciais).
+- **Descrições e anotações das tools** (#25, #36): cada tool diz o que **não** faz e aponta a irmã;
+  anotações MCP `readOnlyHint`/`destructiveHint` em todas.
+- **Work With Plus** refletido nos objetos gerados após `gx_wwp_*`, e WWP em **Web Panel**.
+
+**Não incluído:** aviso de variável não declarada (#25, item 2 — o `gx_specify` continua sendo a fonte);
+renomear item/variável (#27 — remover + criar); escopo por módulo e cursor de retomada no
+`gx_search_in_source` (#33).
+
+## 1.12.1 (beta)
 **Onda GeneXus 15.** Se você já tinha uma **1.12.0**, o **delta que importa é o fix do #21**: o
 `install.ps1` agora **auto-ajusta o `PackageCompatibility` ao build EXATO do host**, então a extensão
 passa a **carregar em qualquer upgrade** do GX15 (U8, U9, U12…), não só o build de referência.
